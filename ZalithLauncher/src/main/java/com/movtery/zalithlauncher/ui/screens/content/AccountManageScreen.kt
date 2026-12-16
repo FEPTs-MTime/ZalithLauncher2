@@ -442,22 +442,14 @@ private fun LocalLoginOperation(
     when (operation) {
         is LocalLoginOperation.None -> {}
         is LocalLoginOperation.Edit -> {
-            LocalLoginDialog(
-                onDismissRequest = {
-                    actions.onIntent(
-                        AccountManageIntent.UpdateLocalLoginOp(
-                            LocalLoginOperation.None
-                        )
-                    )
+            // MTime: вместо создания произвольного локального аккаунта - вход через сервер MTime
+            com.movtery.zalithlauncher.mtime.MTimeLoginDialog(
+                onDismiss = {
+                    actions.onIntent(AccountManageIntent.UpdateLocalLoginOp(LocalLoginOperation.None))
                 },
-                onConfirm = { isInvalid, name, uuid ->
-                    val nextOp = if (isInvalid) LocalLoginOperation.Alert(
-                        name,
-                        uuid
-                    ) else LocalLoginOperation.Create(name, uuid)
-                    actions.onIntent(AccountManageIntent.UpdateLocalLoginOp(nextOp))
-                },
-                openLink = actions.openLink
+                onSuccess = {
+                    actions.onIntent(AccountManageIntent.UpdateLocalLoginOp(LocalLoginOperation.None))
+                }
             )
         }
 
