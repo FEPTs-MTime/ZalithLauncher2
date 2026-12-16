@@ -129,6 +129,7 @@
     <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_dynamic">Dynamic (Android 12+)</string>
     <!-- Option of the theme color setting in launcher settings -->
+    <string name="theme_color_mtime">MTime</string>
     <string name="theme_color_embermire">Embermire</string>
     <!-- Option of the theme color setting in launcher settings -->
     <string name="theme_color_velvet_rose">Velvet Rose</string>

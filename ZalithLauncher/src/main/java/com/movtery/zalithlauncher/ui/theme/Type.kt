@@ -19,5 +19,29 @@
 package com.movtery.zalithlauncher.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import com.movtery.zalithlauncher.R
 
-val AppTypography = Typography()
+/** Пиксельный шрифт Monocraft для всего интерфейса */
+val MonocraftFamily = FontFamily(Font(R.font.monocraft))
+
+private val base = Typography()
+
+val AppTypography = Typography(
+    displayLarge = base.displayLarge.copy(fontFamily = MonocraftFamily),
+    displayMedium = base.displayMedium.copy(fontFamily = MonocraftFamily),
+    displaySmall = base.displaySmall.copy(fontFamily = MonocraftFamily),
+    headlineLarge = base.headlineLarge.copy(fontFamily = MonocraftFamily),
+    headlineMedium = base.headlineMedium.copy(fontFamily = MonocraftFamily),
+    headlineSmall = base.headlineSmall.copy(fontFamily = MonocraftFamily),
+    titleLarge = base.titleLarge.copy(fontFamily = MonocraftFamily),
+    titleMedium = base.titleMedium.copy(fontFamily = MonocraftFamily),
+    titleSmall = base.titleSmall.copy(fontFamily = MonocraftFamily),
+    bodyLarge = base.bodyLarge.copy(fontFamily = MonocraftFamily),
+    bodyMedium = base.bodyMedium.copy(fontFamily = MonocraftFamily),
+    bodySmall = base.bodySmall.copy(fontFamily = MonocraftFamily),
+    labelLarge = base.labelLarge.copy(fontFamily = MonocraftFamily),
+    labelMedium = base.labelMedium.copy(fontFamily = MonocraftFamily),
+    labelSmall = base.labelSmall.copy(fontFamily = MonocraftFamily),
+)
