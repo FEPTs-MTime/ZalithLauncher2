@@ -36,14 +36,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -133,18 +129,18 @@ fun MTimeMainScreen(
                     Text(nick, fontSize = 14.sp)
                     Text("ИГРОК", fontSize = 10.sp, color = MTimeColors.Blue)
                 }
-                IconButton(onClick = onLogout, enabled = !busy) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Выйти из аккаунта",
-                        tint = if (busy) MTimeColors.Line else MTimeColors.Muted
+                TextButton(
+                    onClick = onLogout, enabled = !busy,
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MTimeColors.Muted, disabledContentColor = MTimeColors.Line
                     )
-                }
-                IconButton(onClick = onSettings, enabled = !busy) {
-                    Icon(
-                        Icons.Filled.Settings, contentDescription = "Настройки",
-                        tint = if (busy) MTimeColors.Line else MTimeColors.Muted
+                ) { Text("Выйти", fontSize = 12.sp) }
+                TextButton(
+                    onClick = onSettings, enabled = !busy,
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MTimeColors.Blue, disabledContentColor = MTimeColors.Line
                     )
-                }
+                ) { Text("Настройки", fontSize = 12.sp) }
             }
 
             Spacer(Modifier.height(14.dp))
