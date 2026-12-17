@@ -27,6 +27,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
@@ -106,50 +107,57 @@ fun MTimeLoginScreen(
     val message = localError ?: (if (loginBusy) "Авторизация..." else null) ?: busyMessage ?: errorMessage
 
     MTimeScreen {
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        Row(
+            Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(32.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            icon?.let {
-                Image(
-                    bitmap = it,
-                    contentDescription = null,
-                    filterQuality = FilterQuality.None,
-                    modifier = Modifier.size(120.dp).offset(y = shift.dp)
-                )
-                Spacer(Modifier.height(12.dp))
+            Column(
+                Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                icon?.let {
+                    Image(
+                        bitmap = it,
+                        contentDescription = null,
+                        filterQuality = FilterQuality.None,
+                        modifier = Modifier.size(110.dp).offset(y = shift.dp)
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
+                MTimeLogo(fontSize = 40.sp)
+                Text("Вход в аккаунт", fontSize = 13.sp, color = MTimeColors.Muted, modifier = Modifier.padding(top = 6.dp))
             }
 
-            Column(Modifier.widthIn(max = 400.dp).fillMaxWidth()) {
-                MTimeLogo(fontSize = 38.sp)
-                Text(
-                    "Вход в аккаунт", fontSize = 13.sp, color = MTimeColors.Muted,
-                    modifier = Modifier.padding(start = 2.dp, top = 4.dp, bottom = 20.dp)
-                )
-
+            Column(
+                Modifier
+                    .weight(1f)
+                    .widthIn(max = 420.dp)
+                    .pixelPanel()
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp)
+            ) {
                 PixelField(
                     value = nick, onValueChange = { nick = it }, label = "Ник",
                     modifier = Modifier.fillMaxWidth(), enabled = !busy, maxLength = 16
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(10.dp))
                 PixelField(
                     value = pass, onValueChange = { pass = it }, label = "Пароль",
                     modifier = Modifier.fillMaxWidth(), enabled = !busy, password = true
                 )
-
                 Text(
                     message ?: "",
                     fontSize = 12.sp,
                     color = if (message != null && !busy) MTimeColors.Danger else MTimeColors.Muted,
-                    modifier = Modifier.fillMaxWidth().height(38.dp).padding(start = 2.dp, top = 10.dp)
+                    modifier = Modifier.fillMaxWidth().height(34.dp).padding(start = 2.dp, top = 8.dp)
                 )
-
                 PixelButton(
                     text = "Войти",
                     onClick = ::submit,
                     enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                    modifier = Modifier.fillMaxWidth().height(50.dp)
                 )
             }
         }

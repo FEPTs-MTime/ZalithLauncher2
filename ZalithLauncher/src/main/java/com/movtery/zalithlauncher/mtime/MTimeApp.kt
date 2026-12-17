@@ -92,6 +92,7 @@ interface MTimeGameBridge {
 class MTimeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         setContent { MTimeApp(onExit = { finish() }) }
     }
 }

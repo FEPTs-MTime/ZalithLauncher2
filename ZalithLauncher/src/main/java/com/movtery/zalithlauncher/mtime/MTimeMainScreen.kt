@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,6 +37,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -97,6 +99,31 @@ class MTimeProgress {
 }
 
 @Composable
+private fun ServerCard(s: MTimeServer, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val logo = rememberAssetImage(s.logoAsset)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .pixelPanel(
+                fill = if (selected) MTimeColors.ChipChecked else MTimeColors.Surface,
+                stroke = if (selected) MTimeColors.Lime else MTimeColors.Line
+            )
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        logo?.let {
+            Image(it, null, Modifier.size(38.dp), filterQuality = FilterQuality.None)
+            Spacer(Modifier.width(10.dp))
+        }
+        Column {
+            Text(s.name, fontSize = 15.sp, maxLines = 1)
+            Text("Minecraft ${s.mcVersion}", fontSize = 11.sp, color = MTimeColors.Muted, maxLines = 1)
+        }
+    }
+}
+
+@Composable
 fun MTimeMainScreen(
     nick: String,
     servers: List<MTimeServer>,
@@ -111,125 +138,104 @@ fun MTimeMainScreen(
     val server = servers.getOrNull(selected)
 
     MTimeScreen {
-        Column(Modifier.fillMaxSize().padding(16.dp)) {
-            // Верхняя панель: логотип, игрок, выход, настройки
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                MTimeLogo(fontSize = 24.sp)
-                Spacer(Modifier.weight(1f))
+        Row(
+            Modifier.fillMaxSize().padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            // Левая панель: логотип, серверы, игрок
+            Column(Modifier.width(250.dp).fillMaxHeight()) {
+                MTimeLogo(fontSize = 26.sp)
+                Spacer(Modifier.height(12.dp))
+                Text("СЕРВЕРЫ", fontSize = 11.sp, color = MTimeColors.Muted)
+                Spacer(Modifier.height(6.dp))
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    servers.forEachIndexed { i, s ->
+                        ServerCard(s, selected = i == selected, enabled = !busy) { onSelect(i) }
+                    }
+                    Text(
+                        "Новые серверы скоро появятся", fontSize = 11.sp, color = MTimeColors.Muted,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    Modifier.fillMaxWidth().pixelPanel().padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(34.dp).pixelPanel(MTimeColors.Lime, MTimeColors.LimePressed),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(nick.take(1).uppercase(), color = MTimeColors.Field, fontSize = 16.sp)
+                    }
+                    Column(Modifier.padding(start = 10.dp)) {
+                        Text(nick, fontSize = 14.sp, maxLines = 1)
+                        Text("ИГРОК", fontSize = 10.sp, color = MTimeColors.Blue)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PixelButton("Настройки", onSettings, Modifier.weight(1f).height(40.dp), primary = false, enabled = !busy, compact = true)
+                    PixelButton("Выйти", onLogout, Modifier.weight(1f).height(40.dp), primary = false, enabled = !busy, compact = true)
+                }
+            }
+
+            // Правая часть: карточка сервера, прогресс, «Играть»
+            Column(Modifier.weight(1f).fillMaxHeight()) {
                 Box(
-                    Modifier.size(34.dp).pixelPanel(MTimeColors.Lime, MTimeColors.LimePressed),
+                    Modifier.weight(1f).fillMaxWidth().pixelPanel(MTimeColors.Field),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        nick.take(1).uppercase(), color = MTimeColors.Field, fontSize = 16.sp,
-                        textAlign = TextAlign.Center
-                    )
-                }
-                Column(Modifier.padding(start = 10.dp)) {
-                    Text(nick, fontSize = 14.sp)
-                    Text("ИГРОК", fontSize = 10.sp, color = MTimeColors.Blue)
-                }
-                TextButton(
-                    onClick = onLogout, enabled = !busy,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MTimeColors.Muted, disabledContentColor = MTimeColors.Line
-                    )
-                ) { Text("Выйти", fontSize = 12.sp) }
-                TextButton(
-                    onClick = onSettings, enabled = !busy,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MTimeColors.Blue, disabledContentColor = MTimeColors.Line
-                    )
-                ) { Text("Настройки", fontSize = 12.sp) }
-            }
-
-            Spacer(Modifier.height(14.dp))
-
-            // Список серверов
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                servers.forEachIndexed { i, s ->
-                    val logo = rememberAssetImage(s.logoAsset)
-                    val isSel = i == selected
-                    Row(
-                        Modifier
-                            .pixelPanel(
-                                fill = if (isSel) MTimeColors.ChipChecked else MTimeColors.Surface,
-                                stroke = if (isSel) MTimeColors.Lime else MTimeColors.Line
+                    if (server != null) {
+                        val bg = rememberAssetImage(server.backgroundAsset)
+                        val logo = rememberAssetImage(server.logoAsset)
+                        bg?.let {
+                            Image(
+                                it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                                alpha = 0.45f, filterQuality = FilterQuality.None
                             )
-                            .clickable(enabled = !busy) { onSelect(i) }
-                            .padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        logo?.let {
-                            Image(it, null, Modifier.size(36.dp), filterQuality = FilterQuality.None)
-                            Spacer(Modifier.width(10.dp))
                         }
-                        Column {
-                            Text(s.name, fontSize = 15.sp)
-                            Text("Minecraft ${s.mcVersion}", fontSize = 11.sp, color = MTimeColors.Muted)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            logo?.let {
+                                Image(it, null, Modifier.size(84.dp), filterQuality = FilterQuality.None)
+                            }
+                            Text(server.name, fontSize = 26.sp, modifier = Modifier.padding(top = 6.dp))
+                            Text(
+                                server.details, fontSize = 12.sp, color = MTimeColors.Muted,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
                         }
+                    } else {
+                        Text("Новые серверы скоро появятся", fontSize = 14.sp, color = MTimeColors.Muted)
                     }
                 }
-                Text("Новые серверы скоро появятся", fontSize = 12.sp, color = MTimeColors.Muted)
-            }
 
-            Spacer(Modifier.height(14.dp))
-
-            // Карточка выбранного сервера
-            Box(
-                Modifier.weight(1f).fillMaxWidth().pixelPanel(MTimeColors.Field),
-                contentAlignment = Alignment.Center
-            ) {
-                if (server != null) {
-                    val bg = rememberAssetImage(server.backgroundAsset)
-                    val logo = rememberAssetImage(server.logoAsset)
-                    bg?.let {
-                        Image(
-                            it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-                            alpha = 0.45f, filterQuality = FilterQuality.None
-                        )
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        logo?.let {
-                            Image(it, null, Modifier.size(110.dp), filterQuality = FilterQuality.None)
-                        }
-                        Text(server.name, fontSize = 28.sp, modifier = Modifier.padding(top = 8.dp))
-                        Text(
-                            server.details, fontSize = 12.sp, color = MTimeColors.Muted,
-                            modifier = Modifier.padding(top = 6.dp)
-                        )
-                    }
-                } else {
-                    Text("Новые серверы скоро появятся", fontSize = 14.sp, color = MTimeColors.Muted)
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth()) {
+                    Text(
+                        progress.status, fontSize = 12.sp, color = MTimeColors.Muted,
+                        maxLines = 1, modifier = Modifier.weight(1f)
+                    )
+                    Text(progress.percent, fontSize = 12.sp, color = MTimeColors.Lime)
                 }
-            }
-
-            Spacer(Modifier.height(14.dp))
-
-            Row(Modifier.fillMaxWidth()) {
-                Text(
-                    progress.status, fontSize = 12.sp, color = MTimeColors.Muted,
-                    maxLines = 1, modifier = Modifier.weight(1f)
+                Spacer(Modifier.height(6.dp))
+                LinearProgressIndicator(
+                    progress = { progress.value / 100f },
+                    modifier = Modifier.fillMaxWidth().height(10.dp),
+                    color = MTimeColors.Lime,
+                    trackColor = MTimeColors.Field
                 )
-                Text(progress.percent, fontSize = 12.sp, color = MTimeColors.Lime)
+                Spacer(Modifier.height(10.dp))
+                PixelButton(
+                    text = "Играть",
+                    onClick = onPlay,
+                    enabled = !busy && server != null,
+                    modifier = Modifier.fillMaxWidth().height(56.dp)
+                )
             }
-            Spacer(Modifier.height(6.dp))
-            LinearProgressIndicator(
-                progress = { progress.value / 100f },
-                modifier = Modifier.fillMaxWidth().height(8.dp),
-                color = MTimeColors.Lime,
-                trackColor = MTimeColors.Field
-            )
-            PixelButton(
-                text = "Играть",
-                onClick = onPlay,
-                enabled = !busy && server != null,
-                modifier = Modifier.fillMaxWidth().height(58.dp).padding(top = 0.dp)
-            )
         }
     }
 }

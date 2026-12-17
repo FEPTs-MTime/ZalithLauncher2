@@ -23,10 +23,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -105,130 +107,135 @@ fun MTimeSettingsScreen(
         disabledMods = disabled
     )
 
-    MTimeScreen {
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-            Text(
-                "Настройки", fontSize = 24.sp,
-                modifier = Modifier.padding(top = 12.dp, bottom = 12.dp)
-            )
+    val saveClick = { if (reinstall) confirmReinstall = true else onSave(current(), false) }
 
-            Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+    MTimeScreen {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Настройки", fontSize = 22.sp, modifier = Modifier.weight(1f))
+                PixelButton("Отменить", onCancel, Modifier.width(150.dp).height(44.dp), primary = false)
+                Spacer(Modifier.width(10.dp))
+                PixelButton("Сохранить", saveClick, Modifier.width(150.dp).height(44.dp))
+            }
+            Spacer(Modifier.height(10.dp))
+
+            Row(
+                Modifier.weight(1f).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Section {
-                    Text(
-                        androidx.compose.ui.text.buildAnnotatedString {
-                            append("Выделено оперативной памяти: ")
-                            pushStyle(androidx.compose.ui.text.SpanStyle(color = MTimeColors.Lime))
-                            append("${current().ramMb} МБ")
-                            pop()
-                        },
-                        fontSize = 16.sp
-                    )
-                    Slider(
-                        value = ram,
-                        onValueChange = { ram = it },
-                        valueRange = minRam.toFloat()..maxRamMb.toFloat(),
-                        steps = ((maxRamMb - minRam) / step - 1).coerceAtLeast(0),
-                        colors = SliderDefaults.colors(
-                            thumbColor = MTimeColors.Lime,
-                            activeTrackColor = MTimeColors.Lime,
-                            inactiveTrackColor = MTimeColors.Line,
-                            activeTickColor = MTimeColors.Lime,
-                            inactiveTickColor = MTimeColors.Line
+                // Левая колонка: память, папка, логи
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Section {
+                        Text(
+                            androidx.compose.ui.text.buildAnnotatedString {
+                                append("Оперативная память: ")
+                                pushStyle(androidx.compose.ui.text.SpanStyle(color = MTimeColors.Lime))
+                                append("${current().ramMb} МБ")
+                                pop()
+                            },
+                            fontSize = 16.sp
                         )
-                    )
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("${minRam / 1024} ГБ", fontSize = 12.sp, color = MTimeColors.Muted)
-                        Text("${maxRamMb / 1024} ГБ", fontSize = 12.sp, color = MTimeColors.Muted)
+                        Slider(
+                            value = ram,
+                            onValueChange = { ram = it },
+                            valueRange = minRam.toFloat()..maxRamMb.toFloat(),
+                            steps = ((maxRamMb - minRam) / step - 1).coerceAtLeast(0),
+                            colors = SliderDefaults.colors(
+                                thumbColor = MTimeColors.Lime,
+                                activeTrackColor = MTimeColors.Lime,
+                                inactiveTrackColor = MTimeColors.Line,
+                                activeTickColor = MTimeColors.Lime,
+                                inactiveTickColor = MTimeColors.Line
+                            )
+                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("${minRam / 1024} ГБ", fontSize = 12.sp, color = MTimeColors.Muted)
+                            Text("${maxRamMb / 1024} ГБ", fontSize = 12.sp, color = MTimeColors.Muted)
+                        }
+                    }
+
+                    Section {
+                        Text("Папка игры", fontSize = 17.sp)
+                        Text(
+                            "Здесь лежат файлы игры, моды, скриншоты, шейдеры и конфиги.",
+                            fontSize = 12.sp, color = MTimeColors.Muted,
+                            modifier = Modifier.padding(top = 4.dp, bottom = 10.dp)
+                        )
+                        Text(
+                            gamePath, fontSize = 12.sp,
+                            modifier = Modifier.fillMaxWidth().pixelPanel(MTimeColors.Field).padding(10.dp)
+                        )
+                    }
+
+                    Section {
+                        Text("Логи для поддержки", fontSize = 17.sp)
+                        Text(
+                            "Соберём логи, краш-репорты и настройки игры в один архив. " +
+                                "Отправьте архив в поддержку вместе с описанием проблемы.",
+                            fontSize = 12.sp, color = MTimeColors.Muted,
+                            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+                        )
+                        PixelButton("Собрать архив", onCollectLogs, Modifier.height(44.dp), primary = false)
                     }
                 }
 
-                Section {
-                    Text("Папка игры", fontSize = 17.sp)
-                    Text(
-                        "Здесь лежат файлы игры, моды, скриншоты, шейдеры и конфиги.",
-                        fontSize = 12.sp, color = MTimeColors.Muted,
-                        modifier = Modifier.padding(top = 4.dp, bottom = 10.dp)
-                    )
-                    Text(
-                        gamePath, fontSize = 12.sp,
-                        modifier = Modifier.fillMaxWidth().pixelPanel(MTimeColors.Field).padding(10.dp)
-                    )
-                }
+                // Правая колонка: переключатели и моды
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Section {
+                        CheckRow(
+                            "Режим отладки",
+                            "Лаунчер покажет журнал запуска (синхронизация модов, ошибки) в отдельном окне",
+                            debug
+                        ) { debug = it }
+                        Spacer(Modifier.height(8.dp))
+                        CheckRow(
+                            "Перекачать файлы игры",
+                            "Удалит моды, конфиги, скриншоты, шейдеры и настройки игры, скачает заново при следующем запуске",
+                            reinstall
+                        ) { reinstall = it }
+                    }
 
-                Section {
-                    Text("Логи для поддержки", fontSize = 17.sp)
-                    Text(
-                        "Соберём логи, краш-репорты и настройки игры в один архив. " +
-                            "Отправьте архив в поддержку вместе с описанием проблемы.",
-                        fontSize = 12.sp, color = MTimeColors.Muted,
-                        modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-                    )
-                    PixelButton("Собрать архив", onCollectLogs, primary = false)
-                }
-
-                Section {
-                    CheckRow(
-                        "Режим отладки",
-                        "Лаунчер покажет журнал запуска (синхронизация модов, ошибки) в отдельном окне",
-                        debug
-                    ) { debug = it }
-                    Spacer(Modifier.height(8.dp))
-                    CheckRow(
-                        "Перекачать файлы игры",
-                        "Удалит моды, конфиги, скриншоты, шейдеры и настройки игры, скачает заново при следующем запуске",
-                        reinstall
-                    ) { reinstall = it }
-                }
-
-                Section {
-                    Text("Включаемые jar модификации", fontSize = 17.sp)
-                    Text(
-                        "Отключённые моды не будут скачиваться и будут убраны из папки mods при следующем запуске. " +
-                            "Шейдеры (NeOculus) работают только вместе с Sodium (форк): они включаются и выключаются вместе.",
-                        fontSize = 12.sp, color = MTimeColors.Muted,
-                        modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
-                    )
-                    MTimeMods.optional.forEach { mod ->
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(mod.title, fontSize = 16.sp)
-                                Text(
-                                    mod.fileName, fontSize = 11.sp, color = MTimeColors.Muted,
-                                    modifier = Modifier.padding(top = 3.dp)
+                    Section {
+                        Text("Включаемые jar модификации", fontSize = 17.sp)
+                        Text(
+                            "Отключённые моды не скачиваются и убираются из папки mods при следующем запуске. " +
+                                "Шейдеры (NeOculus) работают только вместе с Sodium (форк): они включаются и выключаются вместе.",
+                            fontSize = 12.sp, color = MTimeColors.Muted,
+                            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
+                        )
+                        MTimeMods.optional.forEach { mod ->
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(mod.title, fontSize = 16.sp)
+                                    Text(
+                                        mod.fileName, fontSize = 11.sp, color = MTimeColors.Muted,
+                                        modifier = Modifier.padding(top = 3.dp)
+                                    )
+                                }
+                                Switch(
+                                    checked = mod.fileName !in disabled,
+                                    onCheckedChange = { disabled = MTimeMods.setEnabled(disabled, mod, it) },
+                                    colors = SwitchDefaults.colors(
+                                        checkedTrackColor = MTimeColors.Lime,
+                                        checkedThumbColor = MTimeColors.Field,
+                                        uncheckedTrackColor = MTimeColors.Field,
+                                        uncheckedThumbColor = MTimeColors.Muted,
+                                        uncheckedBorderColor = MTimeColors.Line
+                                    )
                                 )
                             }
-                            Switch(
-                                checked = mod.fileName !in disabled,
-                                onCheckedChange = { disabled = MTimeMods.setEnabled(disabled, mod, it) },
-                                colors = SwitchDefaults.colors(
-                                    checkedTrackColor = MTimeColors.Lime,
-                                    checkedThumbColor = MTimeColors.Field,
-                                    uncheckedTrackColor = MTimeColors.Field,
-                                    uncheckedThumbColor = MTimeColors.Muted,
-                                    uncheckedBorderColor = MTimeColors.Line
-                                )
-                            )
                         }
                     }
                 }
-            }
-
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                PixelButton("Отменить", onCancel, Modifier.weight(1f).height(54.dp), primary = false)
-                PixelButton(
-                    "Сохранить",
-                    { if (reinstall) confirmReinstall = true else onSave(current(), false) },
-                    Modifier.weight(1f).height(54.dp)
-                )
             }
         }
     }

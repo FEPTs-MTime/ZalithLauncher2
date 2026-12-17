@@ -23,6 +23,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.text.KeyboardOptions
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.min
 
 /** Палитра лаунчера MTime (та же, что в Windows-версии). */
@@ -189,13 +191,15 @@ fun PixelButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     primary: Boolean = true,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    compact: Boolean = false
 ) {
     Button(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier,
         shape = PixelShape(3.dp),
+        contentPadding = if (compact) PaddingValues(horizontal = 6.dp, vertical = 4.dp) else ButtonDefaults.ContentPadding,
         colors = if (primary) ButtonDefaults.buttonColors(
             containerColor = MTimeColors.Lime, contentColor = MTimeColors.Field,
             disabledContainerColor = MTimeColors.SurfaceHi, disabledContentColor = MTimeColors.Muted
@@ -204,7 +208,7 @@ fun PixelButton(
             disabledContainerColor = MTimeColors.Surface, disabledContentColor = MTimeColors.Muted
         ),
         border = BorderStroke(2.dp, if (primary && enabled) MTimeColors.LimePressed else MTimeColors.Line)
-    ) { Text(text) }
+    ) { Text(text, fontSize = if (compact) 12.sp else 14.sp, maxLines = 1) }
 }
 
 @Composable

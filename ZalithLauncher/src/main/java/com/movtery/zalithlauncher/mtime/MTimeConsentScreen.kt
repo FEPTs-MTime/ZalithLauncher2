@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
@@ -79,15 +80,19 @@ fun MTimeConsentScreen(onAccept: () -> Unit, onDecline: () -> Unit) {
     var agree by rememberSaveable { mutableStateOf(false) }
 
     MTimeScreen {
-        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp)) {
-            MTimeLogo(fontSize = 30.sp, left = "Анти", right = "чит")
-            Text(
-                "Это программа, которая следит за честной игрой на сервере. " +
-                    "Прочитайте условия ниже: они действуют, пока вы играете через лаунчер.",
-                fontSize = 13.sp,
-                color = MTimeColors.Muted,
-                modifier = Modifier.padding(top = 10.dp, bottom = 16.dp)
-            )
+        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 14.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                MTimeLogo(fontSize = 28.sp, left = "Анти", right = "чит")
+                Spacer(Modifier.width(18.dp))
+                Text(
+                    "Программа следит за честной игрой на сервере. " +
+                        "Условия ниже действуют, пока вы играете через лаунчер.",
+                    fontSize = 12.sp,
+                    color = MTimeColors.Muted,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Spacer(Modifier.height(10.dp))
 
             Column(
                 Modifier
@@ -95,15 +100,13 @@ fun MTimeConsentScreen(onAccept: () -> Unit, onDecline: () -> Unit) {
                     .fillMaxWidth()
                     .pixelPanel(MTimeColors.Field)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 14.dp, vertical = 12.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 Text(TERMS, fontSize = 13.sp, lineHeight = 21.sp, color = MTimeColors.Text)
             }
+            Spacer(Modifier.height(10.dp))
 
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(
                     checked = agree,
                     onCheckedChange = { agree = it },
@@ -113,14 +116,11 @@ fun MTimeConsentScreen(onAccept: () -> Unit, onDecline: () -> Unit) {
                         uncheckedColor = MTimeColors.Line
                     )
                 )
-                Text("Я прочитал(а) условия и согласен(на)", fontSize = 14.sp)
+                Text("Я прочитал(а) условия и согласен(на)", fontSize = 14.sp, modifier = Modifier.weight(1f))
+                PixelButton("Отказаться", onDecline, Modifier.width(160.dp).height(46.dp), primary = false)
+                Spacer(Modifier.width(12.dp))
+                PixelButton("Принять", onAccept, Modifier.width(160.dp).height(46.dp), enabled = agree)
             }
-
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                PixelButton("Отказаться", onDecline, Modifier.weight(1f).height(52.dp), primary = false)
-                PixelButton("Принять", onAccept, Modifier.weight(1f).height(52.dp), enabled = agree)
-            }
-            Spacer(Modifier.height(4.dp))
         }
     }
 }
