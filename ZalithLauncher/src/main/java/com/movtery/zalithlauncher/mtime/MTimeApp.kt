@@ -64,8 +64,13 @@ interface MTimeGameBridge {
         report: (stage: MTimeStage, fraction: Double, status: String?) -> Unit
     )
 
-    /** Запустить игру. */
-    suspend fun launch(context: Context, server: MTimeServer, settings: MTimeSettingsData)
+    /** Запустить игру (внутри: подготовка файлов, этап Game, затем старт). */
+    suspend fun launch(
+        context: Context,
+        server: MTimeServer,
+        settings: MTimeSettingsData,
+        report: (stage: MTimeStage, fraction: Double, status: String?) -> Unit
+    )
 
     /** Заглушка: интерфейс и синхронизация работают, запуск игры ещё не подключён. */
     object Stub : MTimeGameBridge {
@@ -81,7 +86,12 @@ interface MTimeGameBridge {
             report(MTimeStage.Game, 1.0, null)
         }
 
-        override suspend fun launch(context: Context, server: MTimeServer, settings: MTimeSettingsData) {
+        override suspend fun launch(
+            context: Context,
+            server: MTimeServer,
+            settings: MTimeSettingsData,
+            report: (MTimeStage, Double, String?) -> Unit
+        ) {
             throw UnsupportedOperationException(
                 "Запуск игры ещё не подключён к Zalith: реализуйте MTimeGameBridge (gameHome, ensureInstalled, launch)."
             )
@@ -93,6 +103,11 @@ class MTimeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        // То, что обычно делает MainActivity Zalith перед запуском игры
+        com.movtery.zalithlauncher.game.renderer.Renderers.init()
+        com.movtery.zalithlauncher.notification.NotificationManager.initManager(this)
+        com.movtery.zalithlauncher.game.account.AccountsManager.reloadAccounts()
+        com.movtery.zalithlauncher.game.version.installed.VersionsManager.refresh("MTimeActivity")
         setContent { MTimeApp(onExit = { finish() }) }
     }
 }
@@ -106,7 +121,7 @@ private val WipeDirs = listOf(
 )
 
 @Composable
-fun MTimeApp(bridge: MTimeGameBridge = MTimeGameBridge.Stub, onExit: () -> Unit) {
+fun MTimeApp(bridge: MTimeGameBridge = MTimeZalithBridge, onExit: () -> Unit) {
     MTimeTheme {
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
@@ -155,13 +170,19 @@ fun MTimeApp(bridge: MTimeGameBridge = MTimeGameBridge.Stub, onExit: () -> Unit)
                 fun log(line: String) = MTimeDebugLog.append(line)
 
                 try {
-                    val home = bridge.gameHome(context)
-                    withContext(Dispatchers.IO) { home.mkdirs() }
-
                     // 0. Проверка сессии
                     MTimeSession.verify(context)?.let { error(it) }
 
-                    // 1. Моды
+                    // 1. Minecraft + NeoForge (если ещё не установлены)
+                    progress.report(MTimeStage.NeoForge, 0.0, "Установка NeoForge...")
+                    bridge.ensureInstalled(context, server) { stage, fraction, status ->
+                        progress.report(stage, fraction, status)
+                        status?.let { log(it) }
+                    }
+
+                    // 2. Моды
+                    val home = bridge.gameHome(context)
+                    withContext(Dispatchers.IO) { home.mkdirs() }
                     progress.report(MTimeStage.Mods, 0.0, "Проверка модов...")
                     withContext(Dispatchers.IO) {
                         ModSyncService.sync(File(home, "mods"), s.disabledMods) { d, t, m ->
@@ -171,21 +192,17 @@ fun MTimeApp(bridge: MTimeGameBridge = MTimeGameBridge.Stub, onExit: () -> Unit)
                     }
                     progress.report(MTimeStage.Mods, 1.0)
 
-                    // 1.5 Конфиги раннего окна
+                    // 3. Конфиги раннего окна
                     progress.report(MTimeStage.Config, 0.0, "Проверка конфигов...")
                     withContext(Dispatchers.IO) { ConfigSyncService.ensure(home) }
                     progress.report(MTimeStage.Config, 1.0)
 
-                    // 2-3. NeoForge и файлы игры
-                    progress.report(MTimeStage.NeoForge, 0.0, "Установка NeoForge...")
-                    bridge.ensureInstalled(context, server) { stage, fraction, status ->
+                    // 4. Файлы игры и запуск
+                    progress.report(MTimeStage.Launch, 0.0, "Запуск игры...")
+                    bridge.launch(context, server, s) { stage, fraction, status ->
                         progress.report(stage, fraction, status)
                         status?.let { log(it) }
                     }
-
-                    // 4. Запуск
-                    progress.report(MTimeStage.Launch, 0.0, "Запуск игры...")
-                    bridge.launch(context, server, s)
                     progress.report(MTimeStage.Launch, 1.0, "Игра запущена")
                 } catch (e: CancellationException) {
                     throw e
@@ -245,7 +262,7 @@ fun MTimeApp(bridge: MTimeGameBridge = MTimeGameBridge.Stub, onExit: () -> Unit)
                 MTimeSettingsScreen(
                     initial = remember { MTimeSettings.load(context) },
                     maxRamMb = remember { MTimeSettings.maxRamMb(context) },
-                    gamePath = bridge.gameHome(context).absolutePath,
+                    gamePath = remember { bridge.gameHome(context).absolutePath },
                     onCollectLogs = {
                         scope.launch {
                             runCatching { withContext(Dispatchers.IO) { collectLogsZip(bridge.gameHome(context)) } }
